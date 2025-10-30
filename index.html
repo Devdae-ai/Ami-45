@@ -1,0 +1,459 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Ami — 45</title>
+
+<!-- Pixel font (Press Start 2P). Single-file requirement: this links to Google Fonts (still one HTML file). -->
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+
+<style>
+  :root{
+    --bg1:#05061a; /* night sky */
+    --bg2:#081433;
+    --star:#ffffff;
+    --heart:#ff86b6;
+    --text:#ffeef8;
+    --panel: rgba(255,255,255,0.035);
+  }
+  html,body{height:100%;margin:0;background:linear-gradient(180deg,var(--bg1),var(--bg2));font-family:'Press Start 2P',monospace;color:var(--text);-webkit-font-smoothing:antialiased}
+  .wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:14px;box-sizing:border-box}
+  .card{
+    width:100%;
+    max-width:720px;
+    border-radius:14px;
+    background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+    padding:12px;
+    box-shadow:0 24px 60px rgba(0,0,0,0.6);
+    position:relative;
+    overflow:hidden;
+  }
+
+  /* Stars background */
+  .stars{position:absolute;inset:0;pointer-events:none;z-index:0}
+  .star{position:absolute;width:2px;height:2px;background:var(--star);opacity:0.9;border-radius:50%;box-shadow:0 0 8px rgba(255,255,255,0.06)}
+
+  /* FX layer for hearts and sparks */
+  .fx-layer{position:absolute;inset:0;pointer-events:none;z-index:2}
+
+  /* Top label Ami — 45 centered */
+  .header{
+    width:100%;
+    display:flex;
+    justify-content:center;
+    margin-bottom:6px;
+    z-index:3;
+  }
+  .label{
+    background:transparent;
+    color:var(--text);
+    font-size:12px;
+    padding:6px 10px;
+    border-radius:8px;
+    text-align:center;
+    letter-spacing:0.6px;
+  }
+
+  /* Stage area */
+  .stage{position:relative;z-index:3;display:flex;flex-direction:column;align-items:center;gap:12px;padding:8px}
+  .pixel-stage{
+    width:240px;height:240px;
+    background:linear-gradient(180deg, rgba(0,0,0,0.06), rgba(255,255,255,0.01));
+    border-radius:10px;display:grid;place-items:center;position:relative;overflow:visible;
+  }
+  .sprite{width:160px;height:160px;image-rendering:pixelated;shape-rendering:crispEdges;display:block}
+
+  /* Dialogue bubble */
+  .bubble{
+    background: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.02));
+    border-radius:10px;
+    padding:12px;
+    font-size:14px;
+    line-height:1.6;
+    color:var(--text);
+    width:100%;
+    max-height:36vh;
+    overflow:auto;
+    box-shadow:0 12px 30px rgba(0,0,0,0.45);
+    z-index:3;
+  }
+  .bubble .speaker{display:block;text-align:center;margin-bottom:6px;font-size:11px;opacity:0.9}
+  .meta{font-size:11px;color:rgba(255,255,255,0.55);text-align:center;margin-top:8px;z-index:3}
+
+  /* Controls */
+  .controls{display:flex;gap:8px;justify-content:center;margin-top:10px;z-index:3}
+  .btn{background:linear-gradient(180deg,#ff97c8,#ff6fa8);border:0;padding:10px 12px;border-radius:10px;color:white;font-weight:700;cursor:pointer;min-width:96px;box-shadow:0 6px 18px rgba(0,0,0,0.35)}
+  .btn:active{transform:translateY(1px)}
+  .hint{font-size:11px;color:rgba(255,255,255,0.45);text-align:center;margin-top:8px;z-index:3}
+
+  /* FX classes */
+  .heart, .spark {position:absolute;will-change:transform,opacity;opacity:0.95;z-index:2}
+  @keyframes rise {
+    0% { transform: translateY(0) scale(0.9); opacity:0; }
+    20% { opacity:0.95; }
+    100% { transform: translateY(-160px) scale(1.05); opacity:0; }
+  }
+
+  @keyframes twinkle {
+    0% { opacity:0.6; transform: scale(0.9) }
+    50% { opacity:1; transform: scale(1.05) }
+    100% { opacity:0.6; transform: scale(0.9) }
+  }
+
+  /* Responsive */
+  @media (max-width:480px){
+    .sprite{width:132px;height:132px}
+    .pixel-stage{width:46vw;height:46vw}
+    .bubble{font-size:13px;padding:10px}
+    .btn{min-width:82px;padding:8px 10px}
+    .label{font-size:10px}
+  }
+
+  /* Ensure long text scroll area is obvious on mobile */
+  .bubble::-webkit-scrollbar{height:6px;width:6px}
+  .bubble::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.09);border-radius:10px}
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card" role="application" aria-label="Ami — 45: Pixel Lily visual novel">
+      <div class="stars" id="stars" aria-hidden="true"></div>
+      <div class="fx-layer" id="fx" aria-hidden="true"></div>
+
+      <div class="stage" id="stage">
+        <div class="header"><div class="label" id="speaker">Ami — 45</div></div>
+
+        <div class="pixel-stage" aria-hidden="false">
+          <!-- Inline pixel sprite with 5 frame groups -->
+          <svg class="sprite" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <!-- 0 = closed bud -->
+            <g id="frame-0" class="frame">
+              <rect x="13" y="10" width="6" height="6" fill="#fffafc"/>
+              <rect x="12" y="9" width="8" height="2" fill="#ffdfee"/>
+              <rect x="11" y="12" width="10" height="2" fill="#ffdfee"/>
+              <rect x="13" y="8" width="2" height="1" fill="#ffd1ea"/>
+              <rect x="17" y="8" width="2" height="1" fill="#ffd1ea"/>
+              <rect x="15" y="16" width="2" height="10" fill="#6ba26e"/>
+            </g>
+
+            <!-- 1 = slight open -->
+            <g id="frame-1" class="frame" style="display:none">
+              <rect x="2" y="12" width="4" height="4" fill="#ffdfe9"/>
+              <rect x="26" y="12" width="4" height="4" fill="#ffdfe9"/>
+              <rect x="9" y="10" width="14" height="8" fill="#fffefe"/>
+              <rect x="12" y="8" width="8" height="3" fill="#ffeef6"/>
+              <rect x="14" y="9" width="4" height="1" fill="#ffd1ea"/>
+              <rect x="11" y="6" width="10" height="4" fill="#fff7fb" />
+              <rect x="15" y="18" width="2" height="10" fill="#6ba26e"/>
+            </g>
+
+            <!-- 2 = half bloom -->
+            <g id="frame-2" class="frame" style="display:none">
+              <rect x="4" y="8" width="6" height="6" fill="#fff7fb"/>
+              <rect x="22" y="8" width="6" height="6" fill="#fff7fb"/>
+              <rect x="10" y="6" width="12" height="10" fill="#fffefa"/>
+              <rect x="8" y="4" width="16" height="4" fill="#fff1f6"/>
+              <rect x="6" y="10" width="20" height="2" fill="#ffdfe9"/>
+              <rect x="14" y="18" width="4" height="10" fill="#6ba26e"/>
+              <rect x="15" y="11" width="2" height="2" fill="#ffd1ea"/>
+            </g>
+
+            <!-- 3 = almost open -->
+            <g id="frame-3" class="frame" style="display:none">
+              <rect x="2" y="6" width="6" height="6" fill="#fffdfd"/>
+              <rect x="24" y="6" width="6" height="6" fill="#fffdfd"/>
+              <rect x="9" y="4" width="14" height="12" fill="#fffafa"/>
+              <rect x="6" y="2" width="20" height="6" fill="#fff4f9"/>
+              <rect x="10" y="12" width="12" height="2" fill="#ffdfe9"/>
+              <rect x="14" y="18" width="4" height="10" fill="#6ba26e"/>
+              <rect x="12" y="10" width="8" height="4" fill="#ffd1ea"/>
+            </g>
+
+            <!-- 4 = full bloom -->
+            <g id="frame-4" class="frame" style="display:none">
+              <rect x="0" y="4" width="8" height="8" fill="#fffdfd"/>
+              <rect x="24" y="4" width="8" height="8" fill="#fffdfd"/>
+              <rect x="8" y="2" width="16" height="14" fill="#fffefa"/>
+              <rect x="6" y="0" width="20" height="8" fill="#fff6fb"/>
+              <rect x="10" y="12" width="12" height="2" fill="#ffdfe9"/>
+              <rect x="14" y="18" width="4" height="10" fill="#6ba26e"/>
+              <rect x="12" y="10" width="8" height="6" fill="#ffd1ea"/>
+              <rect x="15" y="9" width="2" height="3" fill="#ffd68f"/>
+            </g>
+          </svg>
+        </div>
+
+        <div class="bubble" id="bubble" role="textbox" aria-live="polite" tabindex="0">
+          <!-- typing lines will appear here -->
+        </div>
+
+        <div class="meta" id="meta">Scene 1 of 5</div>
+
+        <div class="controls" role="group" aria-label="navigation">
+          <button class="btn" id="prev">◀ Prev</button>
+          <button class="btn" id="next">Next ▶</button>
+        </div>
+
+        <div class="hint">Tap Next to bloom • Space / Enter to advance • Tap bubble to pause hearts</div>
+      </div>
+    </div>
+  </div>
+
+<script>
+/* Scenes text */
+const scenes = [
+`There’s something admirable about the way she carries herself, especially when life seems determined to make things harder for her. She moves through challenges with quiet strength, never demanding sympathy, never losing her sense of direction. I’ve seen how much she endures—how she keeps her composure even when things don’t go her way—and it never fails to leave me in awe.`,
+`What I appreciate most about her is how hardworking she is. No matter the circumstance, she always shows up and gives her best. She doesn’t look for shortcuts or excuses; she simply gets things done, even when she’s tired or overwhelmed. It’s not just about her perseverance—it’s about the calm confidence she brings into everything she does. That kind of dedication doesn’t just inspire me; it humbles me.`,
+`She has this strength that doesn’t need to be loud. It’s in the way she continues to stand tall when things get heavy, the way she handles herself with grace even when she has every reason to fall apart. I genuinely look up to her because she reminds me that resilience doesn’t always have to look fierce—it can be gentle, steady, and full of heart.`,
+`And maybe that’s what I love most about her: her strength matches her aura perfectly. She radiates a kind of energy that feels both calm and powerful, like she’s been through enough to know that no matter what happens, she’ll be okay. There’s beauty in that quiet assurance, in the way she continues to move forward without losing herself.`,
+`She may not see it, but she makes strength look effortless. And for that, I’ll always admire her.`
+];
+
+let idx = 0;
+const bubble = document.getElementById('bubble');
+const meta = document.getElementById('meta');
+const nextBtn = document.getElementById('next');
+const prevBtn = document.getElementById('prev');
+const fxLayer = document.getElementById('fx');
+
+function escapeHtml(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+/* Typing state */
+let typing = false;
+let currentLineIndex = 0;
+let lineTokens = []; // lines for current scene
+let charInterval = null;
+let fullSceneShown = false;
+
+/* Split scene into 'lines' (sentences) for line-by-line typing */
+function splitIntoLines(text){
+  // split on sentence boundaries but keep punctuation
+  const parts = text.split(/(?<=[.?!])\s+/);
+  return parts.map(p => p.trim()).filter(Boolean);
+}
+
+/* Show next scene (start typing from first line) */
+function showScene(i){
+  idx = i;
+  if(idx < 0) idx = 0;
+  if(idx >= scenes.length) idx = scenes.length - 1;
+  meta.textContent = `Scene ${idx+1} of ${scenes.length}`;
+  startTypingScene(scenes[idx]);
+  setFrame(Math.min(idx,4));
+}
+
+/* Typing logic: line by line */
+function startTypingScene(text){
+  // clear
+  clearTyping();
+  bubble.innerHTML = `<span class="speaker">Ami — 45</span><div id="typed"></div>`;
+  const typedEl = document.getElementById('typed');
+  lineTokens = splitIntoLines(text);
+  currentLineIndex = 0;
+  fullSceneShown = false;
+  // start first line
+  typeLine(typedEl, lineTokens[currentLineIndex]);
+}
+
+function typeLine(container, line){
+  typing = true;
+  const lineWrapper = document.createElement('div');
+  lineWrapper.setAttribute('aria-hidden','true');
+  container.appendChild(lineWrapper);
+
+  let pos = 0;
+  const speed = 16 + Math.random()*8; // ms per char -> pixel-y typing feel
+  charInterval = setInterval(()=>{
+    pos++;
+    lineWrapper.textContent = line.slice(0,pos);
+    // auto-scroll bubble if overflow
+    bubble.scrollTop = bubble.scrollHeight;
+    if(pos >= line.length){
+      clearInterval(charInterval);
+      charInterval = null;
+      typing = false;
+      // short pause, then next line (if any)
+      currentLineIndex++;
+      if(currentLineIndex < lineTokens.length){
+        // small pause between lines
+        setTimeout(()=> typeLine(container, lineTokens[currentLineIndex]), 600);
+      } else {
+        fullSceneShown = true;
+      }
+    }
+  }, speed);
+}
+
+/* Immediately finish current typing (reveal whole scene) */
+function finishTypingNow(){
+  if(!typing && fullSceneShown) return;
+  if(charInterval) clearInterval(charInterval);
+  const typedEl = document.getElementById('typed');
+  if(!typedEl) return;
+  // show all remaining lines
+  let all = lineTokens.slice(currentLineIndex).join(' ');
+  // if there were earlier lines, keep them
+  const earlier = Array.from(typedEl.children).map(c=>c.textContent).join(' ');
+  typedEl.innerHTML = '';
+  // recreate full lines
+  const allLines = (Array.from(typedEl.children).length ? earlier + ' ' : earlier) + lineTokens.join(' ');
+  // append lines fully (preserve each as block)
+  typedEl.innerHTML = lineTokens.map(l => `<div>${escapeHtml(l)}</div>`).join('');
+  typing = false;
+  currentLineIndex = lineTokens.length;
+  fullSceneShown = true;
+  bubble.scrollTop = bubble.scrollHeight;
+}
+
+/* Clear typing intervals */
+function clearTyping(){
+  if(charInterval) { clearInterval(charInterval); charInterval=null; }
+  typing = false;
+}
+
+/* Next / Prev behavior with typing: 
+   - If typing in progress: Next finishes current scene immediately.
+   - If scene already fully shown: Next moves to the next scene.
+*/
+nextBtn.addEventListener('click', ()=>{
+  if(typing && !fullSceneShown){ finishTypingNow(); return; }
+  if(idx < scenes.length - 1){ idx++; showScene(idx); spawnHeartAndSparks(); }
+});
+prevBtn.addEventListener('click', ()=>{
+  if(typing && !fullSceneShown){ finishTypingNow(); return; }
+  if(idx > 0){ idx--; showScene(idx); }
+});
+
+/* Keyboard navigation */
+window.addEventListener('keydown', (e)=>{
+  if(e.key === ' ' || e.key === 'Enter'){
+    e.preventDefault();
+    // if typing, finish; else go next
+    if(typing && !fullSceneShown){ finishTypingNow(); return; }
+    if(idx < scenes.length - 1){ idx++; showScene(idx); spawnHeartAndSparks(); }
+  }
+  if(e.key === 'ArrowLeft'){ if(idx>0) { idx--; showScene(idx); } }
+});
+
+/* Sprite frame swap */
+function setFrame(n){
+  const frames = document.querySelectorAll('.frame');
+  frames.forEach((f,i)=> f.style.display = (i===n) ? 'block' : 'none' );
+}
+
+/* FX: hearts and sparks similar to earlier but tuned */
+function spawnHeart(){
+  const el = document.createElement('div');
+  el.className = 'heart';
+  const size = Math.round(Math.random()*10)+16; // 16..26
+  el.style.width = size + 'px';
+  el.style.height = size + 'px';
+  el.style.left = (15 + Math.random()*70) + '%';
+  el.style.top = (55 + Math.random()*30) + '%';
+  el.style.pointerEvents = 'none';
+  el.style.zIndex = 2;
+
+  el.innerHTML = `<svg viewBox="0 0 32 29" width="${size}" height="${size}" xmlns="http://www.w3.org/2000/svg"><path d="M23.6 2c-2.9 0-4.9 2.2-5.6 3-0.7-0.8-2.7-3-5.6-3C6.3 2 2 6.3 2 11c0 7 11 15 14 16 3-1 14-9 14-16 0-4.7-4.3-9-10.4-9z" fill="${getComputedStyle(document.documentElement).getPropertyValue('--heart') || '#ff86b6'}" /></svg>`;
+
+  fxLayer.appendChild(el);
+
+  // animate (Web Animations API)
+  const dx = (Math.random()*40 - 20);
+  const anim = el.animate([
+    { transform: 'translateY(0) translateX(0) scale(0.9)', opacity: 0 },
+    { transform: `translateY(-80px) translateX(${dx}px) scale(1.05)`, opacity: 1 },
+    { transform: `translateY(-160px) translateX(${dx*1.2}px) scale(0.9)`, opacity: 0 }
+  ], {
+    duration: 3000 + Math.random()*1200,
+    easing: 'cubic-bezier(.2,.9,.2,1)',
+    iterations: 1,
+    fill: 'forwards'
+  });
+  anim.onfinish = ()=> el.remove();
+  return anim;
+}
+
+function createSpark(){
+  const el = document.createElement('div');
+  el.className = 'spark';
+  const size = Math.round(Math.random()*6)+4;
+  el.style.width = size + 'px';
+  el.style.height = size + 'px';
+  el.style.left = (10 + Math.random()*80) + '%';
+  el.style.top = (20 + Math.random()*60) + '%';
+  el.style.background = 'rgba(255,230,245,0.95)';
+  el.style.borderRadius = '50%';
+  fxLayer.appendChild(el);
+
+  const anim = el.animate([
+    { transform: 'translateY(0) scale(0.6)', opacity: 0 },
+    { transform: 'translateY(-28px) scale(1)', opacity: 0.9 },
+    { transform: 'translateY(-64px) scale(0.6)', opacity: 0 }
+  ], { duration: 2200 + Math.random()*800, easing: 'ease-out', iterations:1, fill:'forwards' });
+
+  anim.onfinish = ()=> el.remove();
+  return anim;
+}
+
+/* Utility spawns on bloom */
+function spawnHeartAndSparks(){
+  spawnHeart();
+  for(let i=0;i<3;i++) setTimeout(()=>createSpark(), i*120);
+}
+
+/* Continuous ambient sparks */
+let sparkTimer = setInterval(()=> createSpark(), 640);
+
+/* initial hearts (staggered) */
+for(let i=0;i<6;i++){ setTimeout(()=> spawnHeart(), 160*i + Math.random()*360); }
+
+/* Stars placement and twinkle */
+(function placeStars(){
+  const starsEl = document.getElementById('stars');
+  const count = 60;
+  for(let i=0;i<count;i++){
+    const s = document.createElement('div');
+    s.className = 'star';
+    const left = Math.random()*100;
+    const top = Math.random()*100;
+    s.style.left = left + '%';
+    s.style.top = top + '%';
+    s.style.opacity = 0.3 + Math.random()*0.8;
+    const size = (Math.random()*2.5)+0.8;
+    s.style.width = size + 'px';
+    s.style.height = size + 'px';
+    starsEl.appendChild(s);
+    s.animate([
+      { opacity: s.style.opacity },
+      { opacity: Math.max(0.12, s.style.opacity - 0.45) },
+      { opacity: s.style.opacity }
+    ], { duration: 2000 + Math.random()*3000, iterations: Infinity });
+  }
+})();
+
+/* Pause/resume fx when tapping bubble */
+let fxPaused = false;
+bubble.addEventListener('click', ()=>{
+  fxPaused = !fxPaused;
+  // pause/resume all animations on fxLayer children
+  const kids = fxLayer.children;
+  for(let k=0;k<kids.length;k++){
+    const anims = kids[k].getAnimations();
+    anims.forEach(a => fxPaused ? a.pause() : a.play());
+  }
+  if(fxPaused){ clearInterval(sparkTimer); sparkTimer = null; } else { if(!sparkTimer) sparkTimer = setInterval(()=> createSpark(), 640); }
+});
+
+/* Initial render */
+showScene(0);
+setFrame(0);
+
+/* Accessibility: ensure bubble focusable */
+bubble.setAttribute('tabindex','0');
+
+/* Prevent accidental scroll on mobile when pressing space */
+document.addEventListener('touchstart', ()=>{}, {passive:true});
+</script>
+</body>
+</html>
